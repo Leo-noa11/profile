@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個別画像PNG変換・保存ツール</title>
+  <style>
+    body { padding: 30px; background: #161616; color: #fff; font-family: sans-serif; text-align: center; }
+    .preview-box {
+      display: inline-block;
+      margin: 0 20px 30px 0;
+      padding: 20px;
+      vertical-align: top;
+      text-align: left;
+      background: #000;
+      border: 1px solid #333;
+      border-radius: 8px;
+    }
+    .preview-box h3 { margin-top: 0; }
+    canvas { display: block; max-width: 100%; height: auto; margin-bottom: 15px; border: 1px solid #555; }
+    button {
+      width: 100%;
+      padding: 10px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      background: #ff003c;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { background: #cc0030; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+  <h2>個別画像PNG保存ツール</h2>
+  <p>※ 次の画像ファイルが同じフォルダにあることを確認してください。<br><code id="file-list"></code></p>
+  <div id="output"></div>
+
+  <script>
+    // 読み込む画像と、保存するときのファイル名
+    const IMAGES = [
+      { file: "hero_2.jpg",   saveAs: "hero.png" },   // ★ファイル名は推測
+      { file: "footer_2.png", saveAs: "footer.png" },
+      { file: "bg_2.png",     saveAs: "bg.png" },
+      { file: "logo_2.png",   saveAs: "logo.png" },
+    ];
+
+    const output = document.getElementById("output");
+    document.getElementById("file-list").textContent = IMAGES.map((i) => i.file).join(", ");
+
+    function showError(message) {
+      const p = document.createElement("p");
+      p.className = "error";
+      p.textContent = message;
+      output.appendChild(p);
+    }
+
+    function createPreview({ file, saveAs }, img) {
+      const box = document.createElement("div");
+      box.className = "preview-box";
+
+      const title = document.createElement("h3");
+      title.textContent = saveAs;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+
+      const button = document.createElement("button");
+      button.textContent = `${saveAs} を保存`;
+      button.onclick = () => {
+        try {
+          const link = document.createElement("a");
+          link.href = canvas.toDataURL("image/png");
+          link.download = saveAs;
+          link.click();
+        } catch (e) {
+          showError("保存できませんでした。ローカルサーバー経由（http://localhost）で開いてください。");
+        }
+      };
+
+      box.append(title, canvas, button);
+      output.appendChild(box);
+    }
+
+    IMAGES.forEach((item) => {
+      const img = new Image();
+      img.onload = () => createPreview(item, img);
+      img.onerror = () => showError(`エラー: ${item.file} が見つかりません。`);
+      img.src = item.file;
+    });
+  </script>
+</body>
+</html>

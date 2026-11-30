@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ちゃいカスタム - 大会詳細</title>
+  <style>
+    :root {
+      --accent: #ff003c;
+      --accent-light: #ff4d4d;
+      --glow: rgba(255, 0, 60, .4);
+      --panel: #111;
+      --line: #333;
+      --text-sub: #ccc;
+    }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: #fff;
+      background-color: #0a0a0a;
+      background-image:
+        linear-gradient(45deg, #1a0000 25%, transparent 25%, transparent 75%, #1a0000 75%),
+        linear-gradient(45deg, #1a0000 25%, transparent 25%, transparent 75%, #1a0000 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    }
+
+    /* ---------- 戻るボタン ---------- */
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 18px;
+      color: #fff;
+      font-size: .9rem;
+      font-weight: bold;
+      text-decoration: none;
+      background: rgba(0, 0, 0, .7);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      transition: background .2s, box-shadow .2s;
+    }
+    .back-btn:hover { background: var(--accent); box-shadow: 0 0 12px var(--glow); }
+
+    /* ---------- ヘッダー ---------- */
+    header {
+      padding: 50px 20px 30px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      background: linear-gradient(to bottom, #000, transparent);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 3.5rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255, 0, 60, .8), 0 0 20px rgba(255, 0, 60, .5);
+    }
+    header p { margin-top: 10px; font-size: 1.2rem; letter-spacing: 5px; color: var(--accent-light); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+    /* ---------- セクションタイトル ---------- */
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 40px;
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+    .section-title::before,
+    .section-title::after {
+      content: '';
+      width: 50px;
+      height: 3px;
+      margin: 0 15px;
+      background-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* ---------- チームカード・運営陣 ---------- */
+    .team-grid, .management-grid { display: grid; gap: 20px; margin-bottom: 80px; }
+    .team-grid       { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .management-grid { grid-template-columns: repeat(auto-fit, minmax(min(500px, 100%), 1fr)); }
+
+    .team-card {
+      position: relative;
+      padding: 15px;
+      background-color: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .5);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .team-card:hover { transform: translateY(-5px); box-shadow: 0 0 15px var(--glow); border-color: var(--accent); }
+    .team-name { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 1.1rem; font-weight: bold; }
+
+    .member-list { display: flex; justify-content: space-between; gap: 10px; }
+    .member-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
+    .member-name {
+      font-size: .85rem;
+      line-height: 1.2;
+      color: #ddd;
+      text-align: center;
+      word-break: break-all;
+      white-space: pre-line; /* 名前の \n を改行にする */
+    }
+    .role-text { margin-bottom: 2px; font-size: .7rem; font-weight: bold; color: var(--accent); }
+
+    /* アイコン（正方形） */
+    .icon-wrapper { position: relative; width: 100%; padding-top: 100%; margin-bottom: 8px; }
+    .icon-box {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: #222;
+      border: 1px solid var(--accent);
+    }
+    .icon-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ---------- 結果表 ---------- */
+    .results-wrapper { overflow-x: auto; margin-bottom: 80px; }
+    .results-table { width: 100%; min-width: 900px; border-collapse: collapse; background: var(--panel); box-shadow: 0 4px 10px rgba(0, 0, 0, .5); }
+    .results-table th, .results-table td { padding: 12px 8px; border: 1px solid var(--line); text-align: center; }
+    .results-table th { background: #000; color: var(--accent-light); font-size: .9rem; white-space: nowrap; }
+    .results-table tbody tr:nth-child(even) { background-color: #161616; }
+    .results-table tbody tr:hover { background-color: #222; }
+    .team-cell { text-align: left !important; font-weight: bold; }
+    .rank-1 { color: gold;    font-weight: bold; font-size: 1.2rem; }
+    .rank-2 { color: silver;  font-weight: bold; font-size: 1.1rem; }
+    .rank-3 { color: #cd7f32; font-weight: bold; font-size: 1.1rem; }
+    .total-score { font-size: 1.2rem; font-weight: bold; color: var(--accent); }
+
+    /* ---------- ルール ---------- */
+    .rule-alert {
+      margin-bottom: 40px;
+      padding: 25px;
+      text-align: center;
+      background: rgba(255, 0, 60, .1);
+      border: 2px solid var(--accent);
+      border-radius: 5px;
+      box-shadow: 0 0 15px rgba(255, 0, 60, .2);
+    }
+    .rule-alert h3 { margin: 0 0 15px; font-size: 1.5rem; color: var(--accent-light); text-shadow: 0 0 5px rgba(255, 0, 60, .5); }
+    .rule-alert p { margin: 5px 0; font-size: 1.1rem; line-height: 1.6; }
+    .rule-alert .note { margin-top: 10px; font-size: .9rem; color: #aaa; }
+    .text-highlight { color: var(--accent-light); font-weight: bold; }
+
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 25px; }
+    .rule-block { padding: 20px; background-color: var(--panel); border-left: 4px solid var(--accent); box-shadow: 0 4px 10px rgba(0, 0, 0, .5); }
+    .rule-block h4 { margin: 0 0 15px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 1.2rem; letter-spacing: 1px; }
+    .rule-block ul { margin: 0; padding: 0; list-style: none; }
+    .rule-block li {
+      position: relative;
+      margin-bottom: 12px;
+      padding-left: 18px;
+      font-size: .95rem;
+      line-height: 1.7;
+      color: var(--text-sub);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .rule-block li::before { content: '■'; position: absolute; left: 0; top: 6px; font-size: .7rem; color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <a href="games.html" class="back-btn">← GAMESに戻る</a>
+
+  <header>
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </header>
+
+  <div class="container">
+
+    <h2 class="section-title">MANAGEMENT</h2>
+    <div class="management-grid" id="management-grid"></div>
+
+    <h2 class="section-title">MATCH RESULTS</h2>
+    <div class="results-wrapper">
+      <table class="results-table">
+        <thead id="results-head"></thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">TEAM INTRODUCTION</h2>
+    <div class="team-grid" id="team-grid"></div>
+
+    <h2 class="section-title">TOURNAMENT RULES</h2>
+
+    <div class="rule-alert">
+      <h3>【重要】今回からの新ルール：コーチ制度</h3>
+      <p>1チームにつき<strong>1名まで</strong>コーチを配属可能です（各自で手配をお願いします）。</p>
+      <p class="text-highlight">試合中、コーチは必ずミュートにしてください。試合中の発言・指示は一切禁止となります。</p>
+      <p class="note">※ルールを守っていただけない場合、運営判断にて対応させていただきます。</p>
+    </div>
+
+    <div class="rules-grid">
+      <div class="rule-block">
+        <h4>開催日時</h4>
+        <ul>
+          <li><strong><span id="rule-date"></span> 21:30～</strong> 試合開始</li>
+          <li>21:15までに参加者全員<br>VCへ集合してください。</li>
+          <li>集合後、軽いルール説明を行います。</li>
+          <li>円滑な進行のため、<br>時間厳守でお願いいたします。</li>
+        </ul>
+      </div>
+
+      <div class="rule-block">
+        <h4>開催形式 / ポイント</h4>
+        <ul>
+          <li>APEX Legends カスタムマッチ</li>
+          <li>ALGSモード採用</li>
+          <li>トリオ / 全4試合 / 総合ポイント制</li>
+          <li>ポイント配分は後日発表いたします。</li>
+        </ul>
+      </div>
+
+      <div class="rule-block">
+        <h4>マップスケジュール</h4>
+        <ul id="map-list"></ul>
+      </div>
+
+      <div class="rule-block">
+        <h4>BANシステム</h4>
+        <ul>
+          <li>前試合で最もピック率の高かった<br>レジェンドは、次試合以降使用禁止となります。<br>（例：1試合目の1位は、2〜4試合目まで継続BAN）</li>
+          <li>BAN対象レジェンドは<br>各試合終了後に発表いたします。</li>
+        </ul>
+      </div>
+
+      <div class="rule-block">
+        <h4>VCについて</h4>
+        <ul>
+          <li>基本的にカスタム鯖の<br>VCを使用してください。</li>
+          <li>使用不可の場合は、<br>ゲーム内VCやPTVC等も可能です。</li>
+          <li><span class="text-highlight">必ずチーム内で最低1名はDiscordで<br>連絡が取れる状態</span>にしてください<br>（運営からの連絡事項伝達のため）。</li>
+        </ul>
+      </div>
+
+      <div class="rule-block">
+        <h4>配信 / 禁止・注意事項</h4>
+        <ul>
+          <li><strong>配信：</strong>OK（3〜5分の遅延を推奨）。<br>観戦配信あり。</li>
+          <li><strong>禁止行為：</strong>チーミング、ゴースティング、<br>暴言・煽り、チート・コンバーター等の不正、<br>故意の試合妨害。</li>
+          <li>各試合終了後、集計のため<br>10～15分程度のインターバルがあります。</li>
+          <li>進行状況により開始時間が<br>前後する場合があります。</li>
+          <li>運営判断によりルールを<br>変更・追加する場合があります。</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="custom.js"></script>
+  <script>
+    // ---------- ヘッダー・ルール ----------
+    function renderStatic() {
+      document.title = `${EVENT.title} - 大会詳細`;
+      document.getElementById("title").textContent = EVENT.title;
+      document.getElementById("subtitle").textContent = EVENT.subtitle;
+      document.getElementById("rule-date").textContent = EVENT.date;
+
+      const mapList = document.getElementById("map-list");
+      MATCHES.forEach(({ map }, i) => mapList.appendChild(el("li", "", `第${i + 1}試合：${map}`)));
+    }
+
+    // ---------- 運営陣 ----------
+    function renderManagement() {
+      const card = el("div", "team-card");
+      card.appendChild(el("div", "team-name", "⚙️ 運営・制作陣"));
+
+      const list = el("div", "member-list");
+      MANAGEMENT.forEach(({ role, name, icon }) => {
+        const item = el("div", "member-item");
+        item.append(
+          el("div", "role-text", `【${role}】`),
+          createIconBox(icon ?? `icons/${name}.png`, name),
+          el("div", "member-name", name)
+        );
+        list.appendChild(item);
+      });
+
+      card.appendChild(list);
+      document.getElementById("management-grid").appendChild(card);
+    }
+
+    // ---------- 結果表 ----------
+    function calcMatchPoint(result, matchIndex) {
+      if (!result) return 0;
+      const placement = result.p ? (PLACEMENT_POINTS[result.p - 1] ?? 0) : 0;
+      const kills = result.k ?? 0;
+      const cap = MATCHES[matchIndex].killCap;
+      return placement + (cap ? Math.min(kills, cap) : kills);
+    }
+
+    function buildStandings() {
+      const rows = TEAMS.map((team, i) => {
+        const results = RESULTS[i + 1] ?? [];
+        const total = MATCHES.reduce((sum, _, m) => sum + calcMatchPoint(results[m], m), 0);
+        return { no: i + 1, name: `${circledNumber(i + 1)}${team.name}`, results, total };
+      });
+
+      rows.sort((a, b) => b.total - a.total || a.no - b.no);
+      rows.forEach((row, i) => {
+        row.rank = i > 0 && row.total === rows[i - 1].total ? rows[i - 1].rank : i + 1; // 同点は同順位
+      });
+      return rows;
+    }
+
+    function renderResultsHeader() {
+      const top = el("tr");
+      const sub = el("tr");
+
+      const fixedCell = (text, minWidth) => {
+        const th = el("th", "", text);
+        th.rowSpan = 2;
+        if (minWidth) th.style.minWidth = minWidth;
+        return th;
+      };
+
+      top.append(fixedCell("総合順位"), fixedCell("チーム名", "150px"));
+      MATCHES.forEach(({ label, killCap }) => {
+        const th = el("th", "", `${label} (${killCap ? `上限${killCap}KP` : "上限なし"})`);
+        th.colSpan = 2;
+        top.appendChild(th);
+        sub.append(el("th", "", "順位"), el("th", "", "キル"));
+      });
+      top.appendChild(fixedCell("総合PT"));
+
+      document.getElementById("results-head").append(top, sub);
+    }
+
+    function renderResultsBody() {
+      const tbody = document.getElementById("results-body");
+      const hasAnyResult = Object.keys(RESULTS).length > 0;
+
+      buildStandings().forEach((row) => {
+        const tr = el("tr");
+        const rankClass = hasAnyResult && row.rank <= 3 ? `rank-${row.rank}` : "";
+
+        tr.append(
+          el("td", rankClass, hasAnyResult ? `${row.rank}位` : "-"),
+          el("td", "team-cell", row.name)
+        );
+        MATCHES.forEach((_, m) => {
+          const r = row.results[m];
+          tr.append(el("td", "", String(r?.p ?? "-")), el("td", "", String(r?.k ?? "-")));
+        });
+        tr.appendChild(el("td", "total-score", String(row.total)));
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ---------- チーム紹介 ----------
+    function renderTeams() {
+      const grid = document.getElementById("team-grid");
+
+      TEAMS.forEach((team, i) => {
+        const no = i + 1;
+        const card = el("div", "team-card");
+        card.appendChild(el("div", "team-name", `${circledNumber(no)}${team.name}`));
+
+        const list = el("div", "member-list");
+        team.members.forEach((name, j) => {
+          const item = el("div", "member-item");
+          item.append(createIconBox(teamIconPath(no, j + 1), name), el("div", "member-name", name));
+          list.appendChild(item);
+        });
+
+        card.appendChild(list);
+        grid.appendChild(card);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderStatic();
+      renderManagement();
+      renderResultsHeader();
+      renderResultsBody();
+      renderTeams();
+    });
+  </script>
+</body>
+</html>
