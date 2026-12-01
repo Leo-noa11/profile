@@ -35,7 +35,7 @@ const TEAMS = [
   { name: "ポテト🍟❣", members: ["mattari", "さなもち", "ゆちゃん"] },
   { name: "ゆうひに咲くはなばな", members: ["tanaka_99", "ぎんれいあ", "いーさん"] },
   { name: "ちーむとまと", members: ["しげる", "4melia", "UMA"] },
-  { name: "おにぎりぼーいず", members: ["onigiripan3", "COMETOLUMINOUS", "★名前"] },
+  { name: "おにぎりぼーいず", members: ["onigiripan3", "COMETOLUMINOUS", "たなか"] },
   { name: "Noob Lights", members: ["りくお", "ちゃっきー", "まーぼー"] },
   { name: "海におでんつけて食う話", members: ["羽田空港", "しう", "抹茶"] },
   { name: "伝説のドパ一族", members: ["ドパ一族王ゆき", "ドパカピ", "ドパバラ"] },
