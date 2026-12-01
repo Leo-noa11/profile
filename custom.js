@@ -19,7 +19,7 @@ const PLACEMENT_POINTS = [12, 9, 7, 5, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1];
 // ===== 運営陣（icon を省略すると icons/名前.png を使う） =====
 const MANAGEMENT = [
   { role: "主催",         name: "ちゃいぴ" },
-  { role: "本サイト制作", name: "LEO" },
+  { role: "本サイト制作", name: "Leo" },
   { role: "運営",         name: "やまだ" },
   { role: "運営",         name: "羽田空港" },
 ];
